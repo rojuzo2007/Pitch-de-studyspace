@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototipo – Mis cursos con Sala de estudios y Tutorías (Mobile Ready)</title>
+  <style>
+    :root{
+      --brand:#ef6c00; --brand-700:#d95f00;
+      --bg:#f6f7f9; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; --focus:#2563eb;
+      --shadow:0 8px 20px rgba(0,0,0,.06); --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; background:var(--bg); color:var(--text); line-height:1.45}
+
+    /* ===== Header ===== */
+    header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .topbar{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo-badge{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--brand),#ff9c47)}
+    .nav-toggle{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+    .nav-toggle:hover{background:#f8fafc}
+    nav.desktop-nav{margin-left:12px;display:flex;gap:14px;flex-wrap:wrap}
+    nav.desktop-nav a, .mobile-nav a{text-decoration:none;color:var(--text);padding:8px 10px;border-radius:9px;display:inline-block}
+    nav.desktop-nav a:hover, .mobile-nav a:hover{background:#f1f5f9}
+    .spacer{flex:1}
+    .iconbar{display:flex;gap:8px;align-items:center}
+    .iconbtn{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+    .iconbtn:hover{background:#f8fafc}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#64748b,#94a3b8);border:2px solid #fff;box-shadow:var(--shadow)}
+
+    /* Mobile drawer */
+    .mobile-nav{display:none; background:#fff; border-top:1px solid var(--line)}
+    .mobile-nav.open{display:block}
+    .mobile-nav-inner{max-width:1200px;margin:0 auto;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap}
+
+    /* ===== Layout ===== */
+    .layout{max-width:1200px;margin:18px auto;padding:0 16px 32px;display:grid;grid-template-columns:1fr 320px;gap:20px}
+    @media (max-width:960px){.layout{grid-template-columns:1fr}}
+
+    .section h1{font-size:clamp(20px,2.4vw,28px);margin:6px 0 14px}
+
+    /* ===== Grid & Cards ===== */
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 4;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:210px}
+    @media (max-width:960px){.card{grid-column:span 6}}
+    @media (max-width:640px){.card{grid-column:span 12}}
+    .thumb{height:110px;width:100%;background:linear-gradient(135deg,#e2e8f0,#cbd5e1)}
+    .thumb--colorful{background:linear-gradient(135deg,#8ec5fc,#e0c3fc)}
+    .thumb--tulip{background:linear-gradient(135deg,#ff758c,#ff7eb3)}
+    .thumb--apple{background:linear-gradient(135deg,#34d399,#10b981)}
+    .thumb--study{background:radial-gradient(60px 60px at 90% 20%,rgba(255,255,255,.35),transparent 60%),linear-gradient(135deg,#ff9c47,var(--brand));position:relative}
+    .thumb--tutorias{background:radial-gradient(60px 60px at 10% 20%,rgba(255,255,255,.35),transparent 60%),linear-gradient(135deg,#60a5fa,#2563eb);position:relative}
+    .badge{position:absolute;top:10px;left:10px;background:#fff;color:var(--brand-700);border:1px solid var(--line);padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+    .content{padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+    .title{font-size:16px;font-weight:700}
+    .meta{font-size:12px;color:var(--muted)}
+    .actions{margin-top:auto;display:flex;gap:8px}
+    .btn{border:none;cursor:pointer;padding:9px 12px;border-radius:10px;font-weight:600;font-size:14px}
+    .btn.primary{background:var(--brand);color:#fff}
+    .btn.primary:hover{background:var(--brand-700)}
+    .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+    .btn.ghost:hover{background:#f8fafc}
+
+    /* ===== Panels ===== */
+    aside .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+    .panel + .panel{margin-top:16px}
+    .panel h2{font-size:15px;margin:4px 0 10px}
+    .empty{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:12px;background:#fafafa}
+    .calendar{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
+    .cal-badge{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-weight:800}
+
+    /* ===== Apartados detallados ===== */
+    #sala-de-estudios, #sala-de-tutorias{margin-top:28px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+    .tab{border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 12px;border-radius:999px;font-weight:600;cursor:pointer}
+    .tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:transparent}
+    .tabpanels{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+    .tabpanel{display:none;padding:14px}
+    .tabpanel.active{display:block}
+
+    .resource-list{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .res-card{grid-column:span 4;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+    @media (max-width:960px){.res-card{grid-column:span 6}}
+    @media (max-width:640px){.res-card{grid-column:span 12}}
+
+    .group-list{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .group-card{grid-column:span 6;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+    @media (max-width:640px){.group-card{grid-column:span 12}}
+
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-grid label{font-size:13px;color:var(--muted)}
+    .form-grid input,.form-grid select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px}
+    .form-actions{margin-top:10px;display:flex;gap:8px}
+
+    /* ===== Mobile-first tweaks ===== */
+    @media (max-width:480px){
+      .topbar{padding:8px 12px}
+      nav.desktop-nav{display:none}
+      .nav-toggle{display:inline-grid;place-items:center}
+      .layout{padding:0 12px 24px;gap:12px}
+      .grid{gap:12px}
+      .card{min-height:auto}
+      .thumb{height:88px}
+      .section h1{font-size:20px}
+      .tabs{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+      .tab{flex:0 0 auto}
+      .form-grid{grid-template-columns:1fr}
+      .actions .btn{flex:1}
+      aside .panel{padding:12px}
+    }
+
+    /* Touch targets */
+    @media (pointer:coarse){
+      .btn,.tab,.iconbtn,.nav-toggle{min-height:44px}
+      input,select{min-height:44px}
+    }
+
+    /* Reduce motion preference */
+    @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header aria-label="Barra superior">
+    <div class="topbar">
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Abrir menú">☰</button>
+      <div class="logo" aria-label="Anáhuac">
+        <span class="logo-badge" aria-hidden="true"></span>
+        <span>ANÁHUAC</span>
+      </div>
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="#" aria-label="Biblioteca Anáhuac">Biblioteca Anáhuac</a>
+        <a href="#" aria-label="ePortfolio">ePortfolio</a>
+        <a href="#" aria-label="Ayuda">Ayuda</a>
+        <a href="#sala-de-estudios" aria-label="Ir a Sala de estudios">Sala de estudios</a>
+        <a href="#sala-de-tutorias" aria-label="Ir a Sala de tutorías">Sala de tutorías</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="iconbar" aria-label="Acciones de usuario">
+        <button class="iconbtn" aria-label="Notificaciones">🔔</button>
+        <button class="iconbtn" aria-label="Mensajes">💬</button>
+        <div class="avatar" aria-label="Perfil: Rodrigo Juan Zozaya" title="Rodrigo Juan Zozaya"></div>
+      </div>
+    </div>
+    <div id="mobile-nav" class="mobile-nav" hidden>
+      <div class="mobile-nav-inner" role="navigation" aria-label="Menú móvil">
+        <a href="#">Biblioteca Anáhuac</a>
+        <a href="#">ePortfolio</a>
+        <a href="#">Ayuda</a>
+        <a href="#sala-de-estudios">Sala de estudios</a>
+        <a href="#sala-de-tutorias">Sala de tutorías</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="layout" role="main">
+    <!-- ===== MAIN ===== -->
+    <section class="section" aria-labelledby="heading-cursos">
+      <h1 id="heading-cursos">Mis cursos</h1>
+
+      <div class="grid">
+        <article class="card" aria-label="Mi Kit Anáhuac 202560">
+          <div class="thumb thumb--colorful" role="img" aria-label="Imagen decorativa del curso"></div>
+          <div class="content">
+            <div class="title">Mi Kit Anáhuac 202560</div>
+            <div class="meta">General · Recursos iniciales</div>
+            <div class="actions">
+              <button class="btn primary">Entrar</button>
+              <button class="btn ghost">Detalles</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Comunicación Creativa Oral y Escrita">
+          <div class="thumb thumb--tulip" role="img" aria-label="Imagen decorativa del curso"></div>
+          <div class="content">
+            <div class="title">202560_52073_52078<br>COMUNICACIÓN CREATIVA ORAL Y ESCRITA</div>
+            <div class="meta">Comunicación · Sección 52073/52078</div>
+            <div class="actions">
+              <button class="btn primary">Entrar</button>
+              <button class="btn ghost">Detalles</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Propedéutico Elementary B">
+          <div class="thumb thumb--apple" role="img" aria-label="Imagen decorativa del curso"></div>
+          <div class="content">
+            <div class="title">202560_52955<br>PROPEDÉUTICO ELEMENTARY B</div>
+            <div class="meta">Idiomas · Nivel B</div>
+            <div class="actions">
+              <button class="btn primary">Entrar</button>
+              <button class="btn ghost">Detalles</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Apartado: Sala de estudios (tarjeta) -->
+        <article class="card" aria-label="Sala de estudios (apartado)">
+          <div class="thumb thumb--study" role="img" aria-label="Sala de estudios">
+            <span class="badge" aria-label="apartado">APARTADO</span>
+          </div>
+          <div class="content">
+            <div class="title">Sala de estudios</div>
+            <div class="meta">Espacio colaborativo · Recursos y salas virtuales</div>
+            <p style="margin:0;color:#374151;font-size:14px">Accede a materiales, organiza grupos y reserva espacios para estudiar en equipo.</p>
+            <div class="actions">
+              <a class="btn primary" href="#sala-de-estudios">Entrar</a>
+              <button class="btn ghost" id="btn-scroll-reservas" type="button">Reservar</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Apartado: Sala de tutorías (tarjeta) -->
+        <article class="card" aria-label="Sala de tutorías (apartado)">
+          <div class="thumb thumb--tutorias" role="img" aria-label="Sala de tutorías">
+            <span class="badge" aria-label="apartado">APARTADO</span>
+          </div>
+          <div class="content">
+            <div class="title">Sala de tutorías</div>
+            <div class="meta">Asesorías 1:1 · Agendar sesiones</div>
+            <p style="margin:0;color:#374151;font-size:14px">Encuentra mentores, consulta horarios y solicita una tutoría.</p>
+            <div class="actions">
+              <a class="btn primary" href="#sala-de-tutorias">Entrar</a>
+              <button class="btn ghost" id="btn-scroll-solicitar" type="button">Solicitar</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ===== Sección detallada: Sala de estudios ===== -->
+      <section id="sala-de-estudios" aria-labelledby="heading-sala">
+        <h1 id="heading-sala">Sala de estudios</h1>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist" aria-label="Subapartados de Sala de estudios">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="panel-recursos" id="tab-recursos">Recursos</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-grupos" id="tab-grupos">Grupos</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-reservas" id="tab-reservas">Reservas</button>
+        </div>
+
+        <div class="tabpanels">
+          <!-- Panel: Recursos -->
+          <div id="panel-recursos" class="tabpanel active" role="tabpanel" aria-labelledby="tab-recursos">
+            <div class="resource-list">
+              <div class="res-card">
+                <strong>Guía de estudio – Comunicación</strong>
+                <p class="meta">PDF · 12 páginas</p>
+                <div class="actions"><button class="btn ghost">Abrir</button><button class="btn primary">Descargar</button></div>
+              </div>
+              <div class="res-card">
+                <strong>Banco de ejercicios – Elementary B</strong>
+                <p class="meta">Quiz interactivo</p>
+                <div class="actions"><button class="btn ghost">Vista previa</button><button class="btn primary">Iniciar</button></div>
+              </div>
+              <div class="res-card">
+                <strong>Plantilla de apuntes</strong>
+                <p class="meta">DOCX · Editable</p>
+                <div class="actions"><button class="btn ghost">Abrir</button><button class="btn primary">Descargar</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Grupos -->
+          <div id="panel-grupos" class="tabpanel" role="tabpanel" aria-labelledby="tab-grupos">
+            <div class="group-list">
+              <div class="group-card">
+                <strong>Equipo A – Comunicación</strong>
+                <p class="meta">5 integrantes · Reunión: Lunes 18:00</p>
+                <div class="actions"><button class="btn ghost">Ver chat</button><button class="btn primary">Unirme</button></div>
+              </div>
+              <div class="group-card">
+                <strong>Speaking Club – Elementary B</strong>
+                <p class="meta">8 integrantes · Jueves 19:00</p>
+                <div class="actions"><button class="btn ghost">Ver chat</button><button class="btn primary">Unirme</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Reservas -->
+          <div id="panel-reservas" class="tabpanel" role="tabpanel" aria-labelledby="tab-reservas">
+            <form id="form-reserva" aria-label="Formulario de reserva de sala">
+              <div class="form-grid">
+                <div>
+                  <label for="fecha">Fecha</label>
+                  <input id="fecha" name="fecha" type="date" required />
+                </div>
+                <div>
+                  <label for="hora">Hora</label>
+                  <input id="hora" name="hora" type="time" required />
+                </div>
+                <div>
+                  <label for="duracion">Duración</label>
+                  <select id="duracion" name="duracion" required>
+                    <option value="30">30 min</option>
+                    <option value="60" selected>60 min</option>
+                    <option value="90">90 min</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sala">Sala</label>
+                  <select id="sala" name="sala" required>
+                    <option value="A">Sala A</option>
+                    <option value="B">Sala B</option>
+                    <option value="Virtual">Virtual</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn ghost" type="reset">Limpiar</button>
+                <button class="btn primary" type="submit">Reservar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Sección detallada: Sala de tutorías ===== -->
+      <section id="sala-de-tutorias" aria-labelledby="heading-tutorias">
+        <h1 id="heading-tutorias">Sala de tutorías</h1>
+
+        <div class="tabs" role="tablist" aria-label="Subapartados de Sala de tutorías">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="panel-mentores" id="tab-mentores">Mentores</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-horarios" id="tab-horarios">Horarios</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="panel-solicitar" id="tab-solicitar">Solicitar</button>
+        </div>
+
+        <div class="tabpanels">
+          <!-- Panel: Mentores -->
+          <div id="panel-mentores" class="tabpanel active" role="tabpanel" aria-labelledby="tab-mentores">
+            <div class="resource-list">
+              <div class="res-card">
+                <strong>María G. — Comunicación</strong>
+                <p class="meta">Especialidad: Ensayo, oratoria</p>
+                <div class="actions"><button class="btn ghost">Perfil</button><button class="btn primary">Agendar</button></div>
+              </div>
+              <div class="res-card">
+                <strong>Carlos R. — Inglés (B)</strong>
+                <p class="meta">Especialidad: Speaking, listening</p>
+                <div class="actions"><button class="btn ghost">Perfil</button><button class="btn primary">Agendar</button></div>
+              </div>
+              <div class="res-card">
+                <strong>Ana L. — Técnicas de estudio</strong>
+                <p class="meta">Especialidad: Organización y productividad</p>
+                <div class="actions"><button class="btn ghost">Perfil</button><button class="btn primary">Agendar</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Horarios -->
+          <div id="panel-horarios" class="tabpanel" role="tabpanel" aria-labelledby="tab-horarios">
+            <div class="group-list">
+              <div class="group-card">
+                <strong>Lunes a Viernes</strong>
+                <p class="meta">10:00–14:00 · 16:00–20:00</p>
+              </div>
+              <div class="group-card">
+                <strong>Sábado</strong>
+                <p class="meta">10:00–13:00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel: Solicitar tutoría -->
+          <div id="panel-solicitar" class="tabpanel" role="tabpanel" aria-labelledby="tab-solicitar">
+            <form id="form-tutoria" aria-label="Formulario de solicitud de tutoría">
+              <div class="form-grid">
+                <div>
+                  <label for="materia">Materia</label>
+                  <select id="materia" name="materia" required>
+                    <option value="Comunicación">Comunicación</option>
+                    <option value="Inglés B">Inglés B</option>
+                    <option value="Técnicas de estudio">Técnicas de estudio</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="fecha-t">Fecha</label>
+                  <input id="fecha-t" name="fecha" type="date" required />
+                </div>
+                <div>
+                  <label for="hora-t">Hora</label>
+                  <input id="hora-t" name="hora" type="time" required />
+                </div>
+                <div>
+                  <label for="modalidad">Modalidad</label>
+                  <select id="modalidad" name="modalidad" required>
+                    <option value="Presencial">Presencial</option>
+                    <option value="Virtual">Virtual</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn ghost" type="reset">Limpiar</button>
+                <button class="btn primary" type="submit">Solicitar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside aria-label="Panel lateral">
+      <div class="panel" aria-labelledby="heading-news">
+        <h2 id="heading-news">Noticias</h2>
+        <div class="empty">No hay noticias para mostrar.</div>
+      </div>
+
+      <div class="panel" aria-labelledby="heading-calendar">
+        <h2 id="heading-calendar">Calendario</h2>
+        <div class="calendar">
+          <div class="cal-badge" id="cal-day">—</div>
+          <div class="cal-info">
+            <div id="cal-date">—</div>
+            <small id="cal-note">Sin eventos próximos</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" aria-labelledby="heading-reservas">
+        <h2 id="heading-reservas">Tus reservas</h2>
+        <ul id="lista-reservas" class="empty" style="list-style:none;padding-left:0;margin:0">Aún no has reservado.</ul>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Fecha actual en el calendario
+    (function(){
+      const dayEl = document.getElementById('cal-day');
+      const dateEl = document.getElementById('cal-date');
+      const locale = 'es-MX';
+      const now = new Date();
+      const dayNum = now.getDate();
+      const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
+      const month = now.toLocaleDateString(locale, { month: 'long' });
+      const year = now.getFullYear();
+      dayEl.textContent = dayNum;
+      dateEl.textContent = `${capitalize(weekday)} ${dayNum} de ${capitalize(month)} de ${year}`;
+      function capitalize(str){ return (str||'').charAt(0).toUpperCase() + (str||'').slice(1); }
+    })();
+
+    // Menú móvil accesible
+    (function(){
+      const btn = document.getElementById('nav-toggle');
+      const menu = document.getElementById('mobile-nav');
+      function toggle(){
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        if(expanded){ menu.hidden = true; menu.classList.remove('open'); }
+        else { menu.hidden = false; menu.classList.add('open'); }
+      }
+      btn.addEventListener('click', toggle);
+    })();
+
+    // Tabs accesibles: soporta múltiples conjuntos de pestañas
+    (function(){
+      document.querySelectorAll('.tabs').forEach(tablist => {
+        const tabs = Array.from(tablist.querySelectorAll('.tab'));
+        const panelsContainer = tablist.nextElementSibling; // .tabpanels
+        const panels = Array.from(panelsContainer.querySelectorAll('.tabpanel'));
+        function activate(tab){
+          tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          panels.forEach(p => p.classList.remove('active'));
+          const panel = panelsContainer.querySelector('#' + tab.getAttribute('aria-controls'));
+          if(panel) panel.classList.add('active');
+          tab.focus({preventScroll:true});
+        }
+        tabs.forEach(t => t.addEventListener('click', () => activate(t)));
+      });
+      // Atajos de botones rápidos de las tarjetas
+      const btnReserva = document.getElementById('btn-scroll-reservas');
+      if(btnReserva){
+        btnReserva.addEventListener('click', () => {
+          document.getElementById('tab-reservas')?.click();
+          document.getElementById('sala-de-estudios')?.scrollIntoView({behavior:'smooth'});
+        });
+      }
+      const btnSolicitar = document.getElementById('btn-scroll-solicitar');
+      if(btnSolicitar){
+        btnSolicitar.addEventListener('click', () => {
+          document.getElementById('tab-solicitar')?.click();
+          document.getElementById('sala-de-tutorias')?.scrollIntoView({behavior:'smooth'});
+        });
+      }
+    })();
+
+    // Formulario de reservas (Sala de estudios) — simula guardar
+    (function(){
+      const form = document.getElementById('form-reserva');
+      const lista = document.getElementById('lista-reservas');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const fecha = data.get('fecha');
+        const hora = data.get('hora');
+        const dur = data.get('duracion');
+        const sala = data.get('sala');
+        addItem(`Estudio: ${fecha} ${hora} · ${dur} min · Sala ${sala}`);
+        form.reset();
+        alert('Reserva creada (Sala de estudios). Revisa "Tus reservas".');
+      });
+      function addItem(text){
+        const item = document.createElement('li');
+        item.style.padding = '8px 10px';
+        item.style.border = '1px solid var(--line)';
+        item.style.borderRadius = '10px';
+        item.style.marginTop = '8px';
+        item.textContent = text;
+        if (lista.classList.contains('empty')){ lista.classList.remove('empty'); lista.textContent = ''; }
+        lista.appendChild(item);
+      }
+    })();
+
+    // Formulario de tutorías — simula guardar
+    (function(){
+      const form = document.getElementById('form-tutoria');
+      const lista = document.getElementById('lista-reservas');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const mat = data.get('materia');
+        const fecha = data.get('fecha');
+        const hora = data.get('hora');
+        const modo = data.get('modalidad');
+        addItem(`Tutoría: ${mat} · ${fecha} ${hora} · ${modo}`);
+        form.reset();
+        alert('Solicitud enviada (Sala de tutorías). Revisa "Tus reservas".');
+      });
+      function addItem(text){
+        const item = document.createElement('li');
+        item.style.padding = '8px 10px';
+        item.style.border = '1px solid var(--line)';
+        item.style.borderRadius = '10px';
+        item.style.marginTop = '8px';
+        item.textContent = text;
+        if (lista.classList.contains('empty')){ lista.classList.remove('empty'); lista.textContent = ''; }
+        lista.appendChild(item);
+      }
+    })();
+  </script>
+</body>
+</html>
